@@ -32,7 +32,8 @@ main{position:relative;overflow-y:clip;z-index:2;min-height:100dvh;max-width:460
 .cloud .cheek{fill:#ff8f8f;opacity:0;transition:opacity .5s}
 .cloud .face{stroke:var(--ink);stroke-width:5;stroke-linecap:round;fill:none}
 .cloud .eye{fill:var(--ink);stroke:none;transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
-.joy .cheek{opacity:.6}
+.joy .cheek,.coy .cheek{opacity:.6}.look{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}.coy .look{transform:translateX(-20px)}
+.turn{transform-origin:118px 150px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}.coy .turn{transform:translateX(-12px) rotate(-7deg)}
 .no .shake{animation:shake .45s}
 @keyframes bob{50%{transform:translateY(7px)}}
 @keyframes blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
@@ -82,12 +83,12 @@ dd{font-weight:700;text-align:right}
   <div class="sky" aria-hidden="true">
     <svg class="bow" viewBox="0 0 440 220" fill="none" stroke-width="13"><path stroke="#ff7b7b" d="M20 220a200 200 0 0 1 400 0"/><path stroke="#ffb14e" d="M33 220a187 187 0 0 1 374 0"/><path stroke="#ffe066" d="M46 220a174 174 0 0 1 348 0"/><path stroke="#7ed492" d="M59 220a161 161 0 0 1 322 0"/><path stroke="#6fa8f5" d="M72 220a148 148 0 0 1 296 0"/></svg>
     <div class="sun"></div>
-    <svg class="cloud" viewBox="0 0 236 160"><g class="bob"><g class="shake">
+    <svg class="cloud" viewBox="0 0 236 160"><g class="bob"><g class="turn"><g class="shake">
       <path class="body" d="M54 150a42 42 0 0 1-6-83.500A52 52 0 0 1 142 40a44 44 0 0 1 58 38 37 37 0 0 1-12 72Z"/>
-      <ellipse class="cheek" cx="72" cy="112" rx="13" ry="8"/><ellipse class="cheek" cx="168" cy="112" rx="13" ry="8"/>
+      <g class="look"><ellipse class="cheek" cx="72" cy="112" rx="13" ry="8"/><ellipse class="cheek" cx="168" cy="112" rx="13" ry="8"/>
       <ellipse class="eye" cx="92" cy="92" rx="6.500" ry="9"/><ellipse class="eye" cx="148" cy="92" rx="6.500" ry="9"/>
-      <path class="face" id="brow"/><path class="face" id="mouth"/>
-    </g></g></svg>
+      <path class="face" id="brow"/><path class="face" id="mouth"/></g>
+    </g></g></g></svg>
   </div>
   <section class="say" aria-live="polite"><h1 id="q" tabindex="-1"></h1><p id="line"></p><div id="more" hidden></div></section>
   <div class="acts" id="acts"></div>
@@ -101,34 +102,34 @@ const HELLO={q:'Merhaba Ofelya!',line:'Bugün hava kapalı, meteoroloji de çöz
   note:''};
 const QS=[
  {q:'Bugün günün nasıl geçti?',short:'Gün',yes:'Çok güzeldi',no:['Kötüydü'],trick:'run',
-  no_:['Duyamadım, gök gürledi. Bir daha söyle?','Buton kaçıyor. Demek ki o da katılmıyor.','Yavaş, yoruldu çocuk.','Bu cevap bugün stokta yok.'],
-  end:['Güzeldi ya','Buton pes etti, fikrini değiştirmiş.'],ok:'Biliyordum! Bak, yağmur hafifledi.'},
+  no_:['Aa, bana böyle mi denir? Duymamış olayım.','Buton da alındı, gidiyor.','Peşinden koşma, o da nazlı.','Küstüm. Güzel bir şey söyle, barışalım.'],
+  end:['Güzeldi ya','Buton pes etti, fikrini değiştirmiş.'],naz:[['Hımm, pek içten söylemedin. Bir daha?','Gerçekten güzeldi']],ok:'İyi, bu sefer inandım. Yağmuru azıcık kıstım.'},
  {q:'Sınav nasıldı?',short:'Sınav',yes:'Harikaydı',no:['Berbattı'],trick:'shrink',
-  no_:['Kâğıdı görmeden inanmam.','Bak, buton utancından küçüldü.','Gözlüğümü takayım, okuyamıyorum.','Neredeyse yok oldu, üstüne gitme.'],
-  end:['İyiydi iyi','Yakından baktım, "iyiydi" yazıyormuş.'],ok:'Zaten belliydi. O kadar emek verdin.'},
+  no_:['Kâğıdı görmeden inanmam, hiç uğraşma.','Bak, buton kırıldı, içine kapandı.','Gözlüğümü takayım, okuyamıyorum.','Neredeyse yok oldu, üstüne gitme.'],
+  end:['İyiydi iyi','Yakından baktım, "iyiydi" yazıyormuş.'],naz:[['Öyle hemen söyleyince olmuyor, biraz öv kendini.','Hem de nasıl harikaydı']],ok:'Hah şöyle. O kadar emek verdin.'},
  {q:'Bugün önemli bir şey oldu mu?',short:'Önemli olay',yes:'Evet, oldu',no:['Yok, sıradandı','Sıradandı ama tatlıydı','Tatlıydı aslında','Belki bir şey oldu'],trick:'morph',
-  no_:['Sıradan gün yoktur, az anlatılmış gün vardır.','Hah, laf yavaş yavaş çıkıyor.','Az kaldı, dökül bakalım.'],
-  end:['Tamam, oldu','İşte bu! Baştan söylesene.'],ok:'Detayları sonra isterim, unutmam.'},
+  no_:['Demek bana anlatmıyorsun. Peki.','Hah, laf yavaş yavaş çıkıyor.','Az kaldı, dökül bakalım.'],
+  end:['Tamam, oldu','İşte bu! Baştan söylesene.'],ok:'Merak etmedim ki. Tamam, ettim. Sonra anlat.'},
  {q:'Kendine iyi davrandın mı?',short:'Kendine iyi davranma',yes:'Davrandım',no:['Pek sayılmaz'],trick:'swap',
   no_:['Aa, yer değiştirdiler. Tamamen tesadüf.','Sağdaki miydi, soldaki mi? Ben de karıştırdım.','Aynı yere iki kere bassana, bir şey deneyeceğim.','Başım döndü, bir dakika.'],
-  end:['Davranırım','Söz verdin, not aldım.'],ok:'Aferin. Şimdi bir bardak su iç, o da sayılsın.'},
+  end:['Davranırım','Söz verdin, not aldım.'],naz:[['Söz mü? Sözsüz kabul etmem.','Söz, davrandım']],ok:'İyi bari. Bir bardak su da iç, tam barışalım.'},
  {q:'Bugün hiç güldün mü?',short:'Gülme',yes:'Güldüm',no:['Hiç gülmedim','Hiç gülmedm','Hiç güldm','Hi güldm'],trick:'fall',
   no_:['Hay aksi, cevabın döküldü.','Topladım ama bir harf eksik kaldı.','Yine döküldü. Bu cümle sağlam değil.'],
-  end:['Hep güldüm','Elimde kalan harflerden bu çıktı.'],ok:'Gördüm, şu an da gülüyorsun.'},
+  end:['Hep güldüm','Elimde kalan harflerden bu çıktı.'],naz:[['Bensiz mi güldün? Alındım.','Sana da güldüm'],['Bana mı? Hım. Bir daha söyle, hoşuma gitti.','Sana güldüm işte']],ok:'Tamam tamam, ben de güldüm.'},
  {q:'Bugüne 10 üzerinden kaç verirsin?',short:'Puan',trick:'rate',
   no_:['Kaydırıcı bozuk galiba, hep yukarı kaçıyor.','O kadar düşük not defterimde yok.','Hocam bu kâğıt tekrar okunsun.','Çan eğrisi uyguladım, on oldu.'],
-  ok:'Kabul! Kapatın şemsiyeleri.'}];
-const BYE={q:'Hava açıldı!',line:'Hepsi senin sayende. İşte bugünün raporu:',
+  naz:[['Hemen açılmam ben, biraz ısrar et.','Lütfen açıl'],['Bir lütfen daha duysam açılırım sanki.','Lütfen lütfen']],ok:'Of, kıramadım seni. Açılıyorum!'}];
+const BYE={q:'Hava açıldı!',line:'Naz yaptım ama değdi. İşte bugünün raporu:',
   real:'Şaka bir yana, gün gerçekten zor geçtiyse butonlarla uğraşma, bana yaz. Dinlerim.'};
 
 /* ---------- sahne ---------- */
 const $=i=>document.getElementById(i),root=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),{random,min,max,round}=Math;
 const SKY=[['#2f3b58','#71809c','#35505a','#a9b4c9'],['#374a70','#8294b3','#3a5f61','#b7c1d3'],['#40608f','#93abc9','#3f7064','#c5cedd'],['#4778ad','#a9c4dc','#468266','#d3dbe7'],['#4a90c8','#c3dae6','#509367','#e1e7f0'],['#48a3dd','#dfe9e2','#5ba467','#f0f3f8'],['#3fb0ee','#fff0c4','#67b466','#ffffff']];
-const FACE={sad:['M80 82l18-8M160 82l-18-8','M106 124q14-12 28 0'],no:['M80 74l16 6M160 74l-16 6','M108 120h24'],meh:['M80 76h16M144 76h16','M106 119q14 3 28 0'],joy:['M80 74q8-6 16 0M144 74q8-6 16 0','M102 112q18 24 36 0']};
+const FACE={sad:['M80 82l18-8M160 82l-18-8','M106 124q14-12 28 0'],no:['M80 74l16 6M160 74l-16 6','M108 120h24'],meh:['M80 76h16M144 76h16','M106 119q14 3 28 0'],coy:['M82 78q8-5 16-2M142 76q8-3 16 2','M112 118q8-6 16 0'],joy:['M80 74q8-6 16 0M144 74q8-6 16 0','M102 112q18 24 36 0']};
 let step=0,total=0,answers=[],busy=false,burst=0;
 const base=()=>step<2?'sad':step<4?'meh':'joy';
-const face=f=>{$('brow').setAttribute('d',FACE[f][0]);$('mouth').setAttribute('d',FACE[f][1]);document.body.classList.toggle('joy',f==='joy')};
+const face=f=>{$('brow').setAttribute('d',FACE[f][0]);$('mouth').setAttribute('d',FACE[f][1]);for(const k of['joy','coy'])document.body.classList.toggle(k,f===k)};
 const sky=()=>{['--top','--low','--hill','--puff'].forEach((k,i)=>root.style.setProperty(k,SKY[step][i]));
   root.style.setProperty('--so',step?1:0);root.style.setProperty('--sx',20+step*9+'px');root.style.setProperty('--sy',40-step*14+'px');
   [...$('bed').children].forEach((f,i)=>f.classList.toggle('up',i<step))};
@@ -142,6 +143,10 @@ const refuse=t=>{total++;burst=1;face('no');line(t);const c=document.body.classL
 const accept=async(Q,a)=>{if(busy)return;busy=true;clearTimeout(refuse.t);answers.push([Q.short,a]);step++;sky();face('joy');line(Q.ok);
   $('acts').querySelectorAll('button,input').forEach(b=>b.disabled=true);
   await wait(2100);busy=false;step<QS.length?ask():bye()};
+
+/* naz: iyi cevabı da hemen kabul etmez, buton yazısı her seferinde ısrarcı olur */
+const naz=(Q,b,ok)=>{let k=0,t=-1e9;return()=>{if(busy||performance.now()-t<380)return;t=performance.now();
+  const z=(Q.naz||[])[k++];if(!z)return ok();clearTimeout(refuse.t);face('coy');line(z[0]);b.textContent=z[1]}};
 
 /* kötü butonun numaraları */
 const TRICK={
@@ -168,7 +173,7 @@ const ask=()=>{
   if(Q.trick==='rate')return rate(Q);
   const good=mk(Q.yes),bad=mk(Q.no[0],'bad');let n=0,last=0;
   bad.style.order=1;good.style.order=0;if(step%2){bad.style.order=0;good.style.order=1}
-  good.onclick=()=>accept(Q,Q.yes);
+  good.onclick=naz(Q,good,()=>accept(Q,Q.yes));
   const nope=()=>{
     if(busy||performance.now()-last<380)return;last=performance.now();
     if(n<Q.no_.length){refuse(Q.no_[n++]);TRICK[Q.trick](bad,Q.trick==='swap'&&step%2?n+1:n,good,Q);return}
@@ -186,7 +191,8 @@ const rate=Q=>{
   const low=()=>{if(busy)return;refuse(Q.no_[min(n,Q.no_.length-1)]);n++;const to=n>=Q.no_.length?10:8;clearInterval(tm);
     tm=setInterval(()=>{if(+inp.value>=to)return clearInterval(tm);inp.value=+inp.value+1;num.textContent=inp.value},170)};
   inp.oninput=()=>{clearInterval(tm);show()};inp.onchange=()=>{if(inp.value<8)low()};
-  go.onclick=()=>{if(inp.value<8)return low();clearInterval(tm);accept(Q,inp.value+' / 10')};
+  const yes=naz(Q,go,()=>accept(Q,inp.value+' / 10'));
+  go.onclick=()=>{if(inp.value<8)return low();clearInterval(tm);yes()};
   $('acts').replaceChildren(box);$('q').focus({preventScroll:true})};
 
 const bye=()=>{
