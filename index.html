@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bugün hava nasıl?</title>
+<meta name="description" content="Altı soru, bir somurtkan bulut.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛅</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700&display=swap" rel="stylesheet">
+<style>
+@property --top{syntax:'<color>';inherits:true;initial-value:#2f3b58}
+@property --low{syntax:'<color>';inherits:true;initial-value:#71809c}
+@property --hill{syntax:'<color>';inherits:true;initial-value:#35505a}
+@property --puff{syntax:'<color>';inherits:true;initial-value:#a9b4c9}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{--ink:#26304a;--paper:#fffdf6;--sun:#ffcf47;transition:--top 1.6s,--low 1.6s,--hill 1.6s,--puff 1.6s;
+  background:var(--top);font:500 18px/1.4 Grandstander,ui-rounded,"Trebuchet MS",sans-serif;color:var(--ink)}
+body{min-height:100dvh;overflow-x:hidden;background:linear-gradient(var(--top),var(--low) 78%);position:relative;touch-action:manipulation}
+#rain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+main{position:relative;overflow-y:clip;z-index:2;min-height:100dvh;max-width:460px;margin:auto;padding:max(20px,3dvh) 20px 150px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+
+.sky{position:relative;height:190px;flex:none}
+.sun{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 16px #ffcf4740,0 0 0 36px #ffcf4722;
+  opacity:var(--so,0);transform:translate(var(--sx,20px),var(--sy,40px));transition:transform 1.6s cubic-bezier(.3,1.4,.5,1),opacity 1s}
+.bow{position:absolute;left:50%;bottom:-20px;width:min(440px,100vw);transform:translateX(-50%);opacity:0;transition:opacity 1.6s .5s}
+.done .bow{opacity:.85}
+.cloud{position:absolute;left:50%;top:14px;width:236px;margin-left:-118px;overflow:visible;transition:transform 1.4s cubic-bezier(.3,1.3,.5,1)}
+.done .cloud{transform:translate(-34px,34px) scale(.78)}
+.cloud .body{fill:var(--puff)}.cloud .bob{animation:bob 4.5s ease-in-out infinite}
+.cloud .cheek{fill:#ff8f8f;opacity:0;transition:opacity .5s}
+.cloud .face{stroke:var(--ink);stroke-width:5;stroke-linecap:round;fill:none}
+.cloud .eye{fill:var(--ink);stroke:none;transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+.joy .cheek{opacity:.6}
+.no .shake{animation:shake .45s}
+@keyframes bob{50%{transform:translateY(7px)}}
+@keyframes blink{0%,95%,100%{transform:none}97.5%{transform:scaleY(.1)}}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+
+.say{position:relative;background:var(--paper);border-radius:26px;padding:22px 22px 20px;text-align:center}
+.say:before{content:"";position:absolute;left:50%;top:-13px;margin-left:-15px;border:15px solid transparent;border-top:0;border-bottom-color:var(--paper)}
+h1:focus{outline:0}h1{font-size:27px;line-height:1.2;font-weight:700;text-wrap:balance}
+#line{margin-top:8px;min-height:50px;display:grid;place-items:center;text-wrap:balance}
+#line.pop{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.9);opacity:.2}60%{transform:scale(1.04)}}
+
+.acts{position:relative;display:flex;gap:12px;min-height:62px}
+button{font:inherit;font-weight:700;color:var(--ink);border:0;cursor:pointer;border-radius:20px;min-height:62px;padding:10px 14px;flex:1 1 0;min-width:0;background:var(--sun);box-shadow:0 5px 0 #c98f16;transition:transform .28s cubic-bezier(.3,1.5,.5,1),background .3s;-webkit-tap-highlight-color:transparent}
+button.bad{background:#dce3ef;box-shadow:0 5px 0 #8d9ab3;position:relative;z-index:3}
+button:active{translate:0 3px}
+button:focus-visible,input:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+button span{display:inline-block;white-space:pre}
+#rate{flex:1;background:var(--paper);border-radius:26px;padding:16px 20px 20px;text-align:center}
+#num{display:block;font-size:54px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;cursor:grab;margin-bottom:12px}
+input::-webkit-slider-runnable-track{height:14px;border-radius:9px;background:linear-gradient(90deg,#8d9ab3,var(--sun))}
+input::-moz-range-track{height:14px;border-radius:9px;background:linear-gradient(90deg,#8d9ab3,var(--sun))}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-12px;border-radius:50%;background:var(--sun);border:5px solid var(--ink)}
+input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--sun);border:5px solid var(--ink)}
+#rate button{width:100%}
+
+dl{text-align:left;margin-top:14px;font-size:16px}
+dl div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:2px dotted #c5ccda}
+dd{font-weight:700;text-align:right}
+.real{margin-top:12px;font-size:16px}
+
+.ground{position:absolute;left:0;right:0;bottom:0;height:130px;z-index:1;overflow:hidden;pointer-events:none}
+.ground:before,.ground:after{content:"";position:absolute;border-radius:50%;background:var(--hill)}
+.ground:before{width:120%;height:260px;left:-45%;top:44px;filter:brightness(.88)}
+.ground:after{width:150%;height:320px;left:-5%;top:58px}
+.bed{position:absolute;z-index:2;left:50%;bottom:16px;width:min(420px,92vw);transform:translateX(-50%);display:flex;justify-content:space-between}
+.bed svg{width:44px;overflow:visible;transform-origin:50% 100%;transform:scale(0);transition:transform .9s cubic-bezier(.3,1.7,.5,1)}
+.bed svg.up{transform:scale(var(--s,1))}
+@media(max-height:700px){.sky{height:150px}.cloud{width:190px;margin-left:-95px}main{gap:14px;padding-bottom:120px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-clarity-unmask="true">
+<canvas id="rain" aria-hidden="true"></canvas>
+<main>
+  <div class="sky" aria-hidden="true">
+    <svg class="bow" viewBox="0 0 440 220" fill="none" stroke-width="13"><path stroke="#ff7b7b" d="M20 220a200 200 0 0 1 400 0"/><path stroke="#ffb14e" d="M33 220a187 187 0 0 1 374 0"/><path stroke="#ffe066" d="M46 220a174 174 0 0 1 348 0"/><path stroke="#7ed492" d="M59 220a161 161 0 0 1 322 0"/><path stroke="#6fa8f5" d="M72 220a148 148 0 0 1 296 0"/></svg>
+    <div class="sun"></div>
+    <svg class="cloud" viewBox="0 0 236 160"><g class="bob"><g class="shake">
+      <path class="body" d="M54 150a42 42 0 0 1-6-83.500A52 52 0 0 1 142 40a44 44 0 0 1 58 38 37 37 0 0 1-12 72Z"/>
+      <ellipse class="cheek" cx="72" cy="112" rx="13" ry="8"/><ellipse class="cheek" cx="168" cy="112" rx="13" ry="8"/>
+      <ellipse class="eye" cx="92" cy="92" rx="6.500" ry="9"/><ellipse class="eye" cx="148" cy="92" rx="6.500" ry="9"/>
+      <path class="face" id="brow"/><path class="face" id="mouth"/>
+    </g></g></svg>
+  </div>
+  <section class="say" aria-live="polite"><h1 id="q" tabindex="-1"></h1><p id="line"></p><div id="more" hidden></div></section>
+  <div class="acts" id="acts"></div>
+</main>
+<div class="ground" aria-hidden="true"><div class="bed" id="bed"></div></div>
+
+<script>
+{
+/* ---------- METİNLER: burayı istediğin gibi değiştir ---------- */
+const HELLO={q:'Merhaba Ofelya!',line:'Bugün hava kapalı, meteoroloji de çözemedi. Altı soruya güzel cevap verirsen açılacakmış.',go:'Sor bakalım',
+  note:''};
+const QS=[
+ {q:'Bugün günün nasıl geçti?',short:'Gün',yes:'Çok güzeldi',no:['Kötüydü'],trick:'run',
+  no_:['Duyamadım, gök gürledi. Bir daha söyle?','Buton kaçıyor. Demek ki o da katılmıyor.','Yavaş, yoruldu çocuk.','Bu cevap bugün stokta yok.'],
+  end:['Güzeldi ya','Buton pes etti, fikrini değiştirmiş.'],ok:'Biliyordum! Bak, yağmur hafifledi.'},
+ {q:'Sınav nasıldı?',short:'Sınav',yes:'Harikaydı',no:['Berbattı'],trick:'shrink',
+  no_:['Kâğıdı görmeden inanmam.','Bak, buton utancından küçüldü.','Gözlüğümü takayım, okuyamıyorum.','Neredeyse yok oldu, üstüne gitme.'],
+  end:['İyiydi iyi','Yakından baktım, "iyiydi" yazıyormuş.'],ok:'Zaten belliydi. O kadar emek verdin.'},
+ {q:'Bugün önemli bir şey oldu mu?',short:'Önemli olay',yes:'Evet, oldu',no:['Yok, sıradandı','Sıradandı ama tatlıydı','Tatlıydı aslında','Belki bir şey oldu'],trick:'morph',
+  no_:['Sıradan gün yoktur, az anlatılmış gün vardır.','Hah, laf yavaş yavaş çıkıyor.','Az kaldı, dökül bakalım.'],
+  end:['Tamam, oldu','İşte bu! Baştan söylesene.'],ok:'Detayları sonra isterim, unutmam.'},
+ {q:'Kendine iyi davrandın mı?',short:'Kendine iyi davranma',yes:'Davrandım',no:['Pek sayılmaz'],trick:'swap',
+  no_:['Aa, yer değiştirdiler. Tamamen tesadüf.','Sağdaki miydi, soldaki mi? Ben de karıştırdım.','Aynı yere iki kere bassana, bir şey deneyeceğim.','Başım döndü, bir dakika.'],
+  end:['Davranırım','Söz verdin, not aldım.'],ok:'Aferin. Şimdi bir bardak su iç, o da sayılsın.'},
+ {q:'Bugün hiç güldün mü?',short:'Gülme',yes:'Güldüm',no:['Hiç gülmedim','Hiç gülmedm','Hiç güldm','Hi güldm'],trick:'fall',
+  no_:['Hay aksi, cevabın döküldü.','Topladım ama bir harf eksik kaldı.','Yine döküldü. Bu cümle sağlam değil.'],
+  end:['Hep güldüm','Elimde kalan harflerden bu çıktı.'],ok:'Gördüm, şu an da gülüyorsun.'},
+ {q:'Bugüne 10 üzerinden kaç verirsin?',short:'Puan',trick:'rate',
+  no_:['Kaydırıcı bozuk galiba, hep yukarı kaçıyor.','O kadar düşük not defterimde yok.','Hocam bu kâğıt tekrar okunsun.','Çan eğrisi uyguladım, on oldu.'],
+  ok:'Kabul! Kapatın şemsiyeleri.'}];
+const BYE={q:'Hava açıldı!',line:'Hepsi senin sayende. İşte bugünün raporu:',
+  real:'Şaka bir yana, gün gerçekten zor geçtiyse butonlarla uğraşma, bana yaz. Dinlerim.'};
+
+/* ---------- sahne ---------- */
+const $=i=>document.getElementById(i),root=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),{random,min,max,round}=Math;
+const SKY=[['#2f3b58','#71809c','#35505a','#a9b4c9'],['#374a70','#8294b3','#3a5f61','#b7c1d3'],['#40608f','#93abc9','#3f7064','#c5cedd'],['#4778ad','#a9c4dc','#468266','#d3dbe7'],['#4a90c8','#c3dae6','#509367','#e1e7f0'],['#48a3dd','#dfe9e2','#5ba467','#f0f3f8'],['#3fb0ee','#fff0c4','#67b466','#ffffff']];
+const FACE={sad:['M80 82l18-8M160 82l-18-8','M106 124q14-12 28 0'],no:['M80 74l16 6M160 74l-16 6','M108 120h24'],meh:['M80 76h16M144 76h16','M106 119q14 3 28 0'],joy:['M80 74q8-6 16 0M144 74q8-6 16 0','M102 112q18 24 36 0']};
+let step=0,total=0,answers=[],busy=false,burst=0;
+const base=()=>step<2?'sad':step<4?'meh':'joy';
+const face=f=>{$('brow').setAttribute('d',FACE[f][0]);$('mouth').setAttribute('d',FACE[f][1]);document.body.classList.toggle('joy',f==='joy')};
+const sky=()=>{['--top','--low','--hill','--puff'].forEach((k,i)=>root.style.setProperty(k,SKY[step][i]));
+  root.style.setProperty('--so',step?1:0);root.style.setProperty('--sx',20+step*9+'px');root.style.setProperty('--sy',40-step*14+'px');
+  [...$('bed').children].forEach((f,i)=>f.classList.toggle('up',i<step))};
+const line=t=>{const l=$('line');l.textContent=t;l.classList.remove('pop');void l.offsetWidth;l.classList.add('pop')};
+const PET=['#ff8fa3','#ffd24a','#c9a2ff','#ff9f5a','#ffffff','#ff7bb5'];
+$('bed').innerHTML=PET.map((c,i)=>`<svg viewBox="0 0 44 74" style="--s:${[.95,1.15,.85,1.1,.9,1.05][i]}"><path d="M22 74V26M22 58q-14-2-15-13 14 0 15 13M22 64q13-3 14-13-13 1-14 13" stroke="#2f7a45" stroke-width="4" fill="#3f9457"/>${[0,72,144,216,288].map(a=>`<ellipse cx="22" cy="11" rx="8" ry="11" fill="${c}" transform="rotate(${a} 22 22)"/>`).join('')}<circle cx="22" cy="22" r="6.500" fill="${i===1?'#b5651d':'#ffcf47'}"/></svg>`).join('');
+
+const mk=(t,c)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(c)b.className=c;return b};
+const refuse=t=>{total++;burst=1;face('no');line(t);const c=document.body.classList;c.remove('no');void document.body.offsetWidth;c.add('no');
+  clearTimeout(refuse.t);refuse.t=setTimeout(()=>{if(!busy)face(base())},1600)};
+const accept=async(Q,a)=>{if(busy)return;busy=true;clearTimeout(refuse.t);answers.push([Q.short,a]);step++;sky();face('joy');line(Q.ok);
+  $('acts').querySelectorAll('button,input').forEach(b=>b.disabled=true);
+  await wait(2100);busy=false;step<QS.length?ask():bye()};
+
+/* kötü butonun numaraları */
+const TRICK={
+  run(b,n,good){
+    b.style.transform='none';const t=b.style.transition;b.style.transition='none';const r=b.getBoundingClientRect(),g=good.getBoundingClientRect(),q=document.querySelector('.say').getBoundingClientRect(),was=b._at||[0,0];
+    const W=root.clientWidth,H=innerHeight,top=max(12,g.top-150);let best=null;
+    for(let i=0;i<60;i++){const x=12+random()*(W-r.width-24),y=top+random()*max(40,H-r.height-20-top);
+      const hit=[g,q].some(o=>x<o.right+10&&x+r.width>o.left-10&&y<o.bottom+12&&y+r.height>o.top-10),d=Math.hypot(x-r.left-was[0],y-r.top-was[1]);
+      if(!hit&&(!best||d>best[2]))best=[x-r.left,y-r.top,d];if(best&&best[2]>170)break}
+    b.style.transform=`translate(${was[0]}px,${was[1]}px)`;void b.offsetWidth;b.style.transition=t;
+    if(best){b._at=best;b.style.transform=`translate(${best[0]}px,${best[1]}px) rotate(${random()*16-8}deg)`}},
+  shrink(b,n,good){b.style.transform=`scale(${[.74,.5,.32,.2][n-1]})`;good.style.transform=`scale(${1+n*.025})`},
+  morph(b,n,g,Q){b.textContent=Q.no[min(n,Q.no.length-1)]},
+  swap(b,n,good){const a=b.offsetLeft,c=good.offsetLeft;b.style.order=n%2?0:1;good.style.order=n%2?1:0;
+    if(!calm)for(const[e,o]of[[b,a],[good,c]])e.animate([{transform:`translate(${o-e.offsetLeft}px,0)`},{transform:`translate(${(o-e.offsetLeft)/2}px,${e===b?-26:26}px)`},{transform:'none'}],{duration:320,easing:'ease-in-out'})},
+  async fall(b,n,g,Q){const next=Q.no[min(n,Q.no.length-1)];b.style.pointerEvents='none';b.setAttribute('aria-label',next);
+    b.replaceChildren(...[...b.textContent].map(c=>{const s=document.createElement('span');s.textContent=c;return s}));
+    if(!calm)[...b.children].forEach(s=>s.animate([{transform:'none'},{transform:`translate(${random()*60-30}px,${innerHeight*.5}px) rotate(${random()*500-250}deg)`}],{duration:900+random()*300,delay:random()*180,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}));
+    await wait(calm?0:1250);if(b.classList.contains('bad')){b.textContent=next}b.removeAttribute('aria-label');b.style.pointerEvents=''}
+};
+
+const ask=()=>{
+  const Q=QS[step];$('q').textContent=Q.q;$('line').textContent=step?`Soru ${step+1} / ${QS.length}`:'İyi düşün, hava durumu sana bağlı.';face(base());
+  if(Q.trick==='rate')return rate(Q);
+  const good=mk(Q.yes),bad=mk(Q.no[0],'bad');let n=0,last=0;
+  bad.style.order=1;good.style.order=0;if(step%2){bad.style.order=0;good.style.order=1}
+  good.onclick=()=>accept(Q,Q.yes);
+  const nope=()=>{
+    if(busy||performance.now()-last<380)return;last=performance.now();
+    if(n<Q.no_.length){refuse(Q.no_[n++]);TRICK[Q.trick](bad,Q.trick==='swap'&&step%2?n+1:n,good,Q);return}
+    /* pes: kötü buton iyiye döner */
+    total++;bad.classList.remove('bad');bad.textContent=Q.end[0];bad.style.transform=good.style.transform='none';bad._at=0;line(Q.end[1]);face('joy');
+    bad.onclick=()=>performance.now()-last>380&&accept(Q,Q.end[0]);bad.onpointerenter=null};
+  bad.onclick=nope;
+  if(Q.trick==='run')bad.onpointerenter=e=>{if(e.pointerType==='mouse')nope()};
+  $('acts').replaceChildren(good,bad);if(step)$('q').focus({preventScroll:true})};
+
+const rate=Q=>{
+  const box=document.createElement('div');box.id='rate';box.innerHTML='<output id="num">5</output><input type="range" min="0" max="10" value="5" aria-label="Puan">';
+  const go=mk('Notu ver'),inp=box.querySelector('input'),num=box.querySelector('output');box.append(go);let n=0,tm;
+  const show=()=>{num.textContent=inp.value;if(!busy)face(inp.value<4?'sad':inp.value<8?'meh':'joy')};
+  const low=()=>{if(busy)return;refuse(Q.no_[min(n,Q.no_.length-1)]);n++;const to=n>=Q.no_.length?10:8;clearInterval(tm);
+    tm=setInterval(()=>{if(+inp.value>=to)return clearInterval(tm);inp.value=+inp.value+1;num.textContent=inp.value},170)};
+  inp.oninput=()=>{clearInterval(tm);show()};inp.onchange=()=>{if(inp.value<8)low()};
+  go.onclick=()=>{if(inp.value<8)return low();clearInterval(tm);accept(Q,inp.value+' / 10')};
+  $('acts').replaceChildren(box);$('q').focus({preventScroll:true})};
+
+const bye=()=>{
+  document.body.classList.add('done');face('joy');$('q').textContent=BYE.q;$('line').textContent=BYE.line;
+  const rows=[...answers,['Reddedilen kötü cevap',String(total)]],dl=document.createElement('dl');
+  for(const[k,v]of rows){const d=document.createElement('div'),t=document.createElement('dt'),e=document.createElement('dd');t.textContent=k;e.textContent=v;d.append(t,e);dl.append(d)}
+  const p=document.createElement('p');p.className='real';p.textContent=BYE.real;$('more').replaceChildren(dl,p);$('more').hidden=false;
+  const send=mk('Raporu gönder'),again=mk('Baştan oyna','bad');
+  send.onclick=()=>open('https://wa.me/?text='+encodeURIComponent('Bugünün hava raporu ☀️\n'+rows.map(r=>r.join(': ')).join('\n')),'_blank','noopener');
+  again.onclick=start;$('acts').replaceChildren(send,again);scrollTo(0,0);$('q').focus({preventScroll:true})};
+
+/* ekran kaydı (Microsoft Clarity): notu görüp başlayınca açılır */
+const record=()=>{if(window.clarity)return;window.clarity=function(){(clarity.q=clarity.q||[]).push(arguments)};
+  const s=document.createElement('script');s.async=true;s.src='https://www.clarity.ms/tag/zz8on99mpe';document.head.append(s)};
+
+const start=()=>{step=total=0;answers=[];document.body.classList.remove('done');$('more').hidden=true;sky();face('sad');
+  $('q').textContent=HELLO.q;$('line').textContent=HELLO.line;const b=mk(HELLO.go);b.onclick=()=>{record();$('more').hidden=true;ask()};$('acts').replaceChildren(b);
+  const n=document.createElement('p');n.className='real';n.textContent=HELLO.note;$('more').replaceChildren(n);$('more').hidden=false};
+start();
+
+/* ---------- yağmur ---------- */
+const cv=$('rain'),x=cv.getContext('2d');let W,H,D;
+const size=()=>{D=min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D};addEventListener('resize',size);size();
+const drops=Array.from({length:170},()=>({x:random(),y:random(),v:.8+random()*.7}));let amt=1,t0=performance.now();
+const tick=t=>{const dt=max(0,min(.05,(t-t0)/1000));t0=t;burst=max(0,burst-dt*.7);
+  const want=step>=5?burst*.5:min(1,(1-step/5)*.6+burst*.6);amt+=(want-amt)*min(1,dt*3);
+  x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);x.strokeStyle='rgba(214,228,250,.5)';x.lineWidth=2;x.lineCap='round';x.beginPath();
+  const n=min(drops.length,round(drops.length*amt*min(1,W/700+.35)));
+  for(let i=0;i<n;i++){const d=drops[i];d.y+=d.v*dt*1.1;if(d.y>1.05){d.y=-.05;d.x=random()}const l=16*d.v;x.moveTo(d.x*W,d.y*H);x.lineTo(d.x*W-2,d.y*H+l)}
+  x.stroke();if(!calm)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
